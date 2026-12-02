@@ -1,0 +1,5 @@
+# Ignore the source file
+test_tok.c
+
+# Ignore the compiled executable (Linux/macOS)
+test_tok

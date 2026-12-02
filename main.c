@@ -24,19 +24,19 @@ int word_count_new(const char *s)
     }
     return count;
 }
-char *extract_word(const char *buffer, int *pos)
+char *extract_word(const char *buffer, size_t *pos)
 {
-    int start;
-    int len;
+    size_t start;
+    size_t len;
     char *word;
-    while (isspace(buffer[*pos]) || buffer[*pos] == '\0')
+    while (isspace((unsigned char)buffer[*pos]))
     {
         (*pos)++;
     }
 
     start = *pos;
 
-    while (buffer[*pos] && !isspace(buffer[*pos]))
+    while (buffer[*pos] && !isspace((unsigned char)buffer[*pos]))
     {
         (*pos)++;
     }
@@ -46,40 +46,43 @@ char *extract_word(const char *buffer, int *pos)
     if (!word)
         return NULL;
 
-    strncpy(word, buffer + start, len);
+    memcpy(word, buffer + start, len);
     word[len] = '\0';
 
     return word;
 }
 
-void clean(char **argv, int word_count)
+void clean(char **argv)
 {
-    int argc = 0;
-    while (argc < word_count)
+    size_t argc = 0;
+    while (argv[argc])
     {
         free(argv[argc++]);
     }
     free(argv);
 }
 
-char **tokenizer(const char *buffer, int word_count)
+char **tokenizer(const char *buffer, size_t word_count)
 {
     char **argv = malloc(sizeof(char *) * (word_count + 1));
     if (!argv)
         return NULL;
-    int argc = 0;
-    int pos = 0;
+    size_t argc = 0;
+    size_t pos = 0;
+
+    for (size_t i = 0; i <= word_count; i++)
+        argv[i] = NULL;
+
     while (argc < word_count)
     {
         argv[argc] = extract_word(buffer, &pos);
         if (!argv[argc])
         {
-            clean(argv, argc);
+            clean(argv);
             return NULL;
         }
         argc++;
     }
-    argv[argc] = NULL;
     return argv;
 }
 
@@ -131,7 +134,7 @@ int main(void)
         }
 
         const char *s = &buffer[0];
-        const int wordcount = word_count_new(s);
+        const size_t wordcount = word_count_new(s);
         if (wordcount == 0)
         {
             continue;
@@ -152,7 +155,7 @@ int main(void)
             printf("argv[%d]: %s\n", i, argv[i]);
             i++;
         }
-        clean(argv, wordcount);
+        clean(argv);
     }
     return 0;
 }
