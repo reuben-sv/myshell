@@ -33,7 +33,10 @@ char *extract_word(const char *buffer, size_t *pos)
     {
         (*pos)++;
     }
-
+    if (!buffer[*pos])
+    {
+        return NULL;
+    }
     start = *pos;
 
     while (buffer[*pos] && !isspace((unsigned char)buffer[*pos]))
@@ -88,7 +91,7 @@ char **tokenizer(const char *buffer, size_t word_count)
 
 bool read_input(char *buffer, size_t size)
 {
-    printf("mysh> ");
+    printf("\t\t\tmysh> ");
     fflush(stdout);
     if (fgets(buffer, size, stdin) == NULL)
     {
@@ -101,7 +104,7 @@ bool read_input(char *buffer, size_t size)
         buffer[index] = '\0';
         return true;
     }
-
+    printf("\n");
     int c = getchar();
     if (c != EOF && c != '\n')
     {
@@ -152,7 +155,7 @@ int main(void)
 
         while (argv[i] != NULL)
         {
-            printf("argv[%d]: %s\n", i, argv[i]);
+            printf("\t\t\targv[%d]: %s\n", i, argv[i]);
             i++;
         }
         clean(argv);
